@@ -1,8 +1,5 @@
 name: Test tap-npm
 
-permissions:
-  contents: read
-
 on:
   push:
     branches: [main]
@@ -16,127 +13,19 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FORCE_COLOR: 1
-  # renovate: datasource=pypi depName=prek
-  PREK_VERSION: 0.5.5
-  # renovate: datasource=pypi depName=uv
-  UV_VERSION: 0.13.0
-  # renovate: datasource=pypi depName=tox
-  TOX_VERSION: 4.65.5
-  # renovate: datasource=pypi depName=tox-uv
-  TOX_UV_VERSION: 1.37.0
+permissions: {}
 
 jobs:
-  files-changed:
-    runs-on: ubuntu-26.04
-    name: Detect file changes
-    outputs:
-      runtime: ${{ steps.changes.outputs.runtime }}
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-      id: changes
-      with:
-        filters: |
-          runtime:
-            - 'tap_npm/**'
-            - 'tests/**'
-            - 'pyproject.toml'
-            - 'uv.lock'
-            - '.github/workflows/test.yaml'
-
-  build-package:
-    name: Build & verify package
-    needs: files-changed
-    if: ${{ needs.files-changed.outputs.runtime == 'true' }}
-    runs-on: ubuntu-26.04
-    outputs:
-      supported-python-versions: ${{ steps.baipp.outputs.supported_python_classifiers_json_array }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: hynek/build-and-inspect-python-package@67230f7b8410ae0052b39c1efc89d89fff43ff10 # v3.0.2
-        id: baipp
-
-  tests:
-    name: Integration tests
-    runs-on: ubuntu-26.04
-    needs: build-package
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ${{ fromJson(needs.build-package.outputs.supported-python-versions) }}
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
-      with:
-        python-version: ${{ matrix.python-version }}
-        version: ${{ env.UV_VERSION }}
-    - name: Run Tests
-      run: >
-        uvx
-        --with tox-uv=="${TOX_UV_VERSION}"
-        --with tox=="${TOX_VERSION}"
-        tox -e "${MATRIX_PYTHON_VERSION}"
-      env:
-        MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
-
-  pre-commit:
-    name: pre-commit
-    runs-on: ubuntu-26.04
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - name: Install the latest version of uv
-      uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
-      with:
-        version: ${{ env.UV_VERSION }}
-    - run: >
-        uvx
-        --with prek=="${PREK_VERSION}"
-        prek run --show-diff-on-failure --all-files
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-26.04
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
-      with:
-        version: ${{ env.UV_VERSION }}
-    - run: >
-        uv tool install
-        --managed-python
-        --with tox-uv=="${TOX_UV_VERSION}"
-        --from tox=="${TOX_VERSION}"
-        tox
-    - name: Static type checking
-      run: tox -e typing
-    - name: Unused, missing and transitive dependencies
-      run: tox -e dependencies
-
   ci:
-    name: CI required checks
-    if: always()
-    needs:
-    - build-package
-    - tests
-    - pre-commit
-    - lint
-    runs-on: ubuntu-26.04
-    steps:
-    - name: Decide whether the needed jobs succeeded or failed
-      uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
-      with:
-        jobs: ${{ toJSON(needs) }}
-        allowed-skips: build-package,tests
+    uses: reservoir-data/actions/.github/workflows/test-python.yml@v0.0.1a1
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      pre-commit: true
+      runtime-paths: |
+        tap_npm/**
+        tests/**
+        pyproject.toml
+        uv.lock
+        .github/workflows/**
