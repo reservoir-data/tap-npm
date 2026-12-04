@@ -9,7 +9,7 @@
             "type": "python",
             "request": "launch",
             "cwd": "${workspaceFolder}",
-            "program": "tap_npm",
+            "program": "src/tap_npm",
             "justMyCode": false,
             "args": [
                 "--config",
