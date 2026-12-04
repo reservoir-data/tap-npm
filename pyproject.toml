@@ -125,12 +125,12 @@ env_list = [
 ]
 [tool.tox.env.dependencies]
 dependency_groups = [ "dev" ]
-commands = [ [ "deptry", "." ] ]
+commands = [ [ "deptry", "src" ] ]
 [tool.tox.env.typing]
 dependency_groups = [ "testing", "typing" ]
 commands = [
-  [ "mypy", { replace = "posargs", default = [ "tap_npm", "tests" ], extend = true } ],
-  [ "ty", "check", { replace = "posargs", default = [ "tap_npm", "tests" ], extend = true } ],
+  [ "mypy", { replace = "posargs", default = [ "src", "tests" ], extend = true } ],
+  [ "ty", "check", { replace = "posargs", default = [ "src", "tests" ], extend = true } ],
 ]
 [tool.tox.env_run_base]
 runner = "uv-venv-lock-runner"

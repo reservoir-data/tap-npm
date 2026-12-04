@@ -23,9 +23,3 @@ jobs:
       pull-requests: read
     with:
       pre-commit: true
-      runtime-paths: |
-        tap_npm/**
-        tests/**
-        pyproject.toml
-        uv.lock
-        .github/workflows/**
