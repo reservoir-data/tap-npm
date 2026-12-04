@@ -76,7 +76,6 @@ ignore = [
   "FIX002", # line-contains-todo
   "ISC001", # single-line-implicit-string-concatenation
 ]
-per-file-ignores."noxfile.py" = [ "ANN" ]
 per-file-ignores."tests/*" = [ "ANN", "S101" ]
 flake8-annotations.allow-star-arg-any = true
 isort.known-first-party = [ "tap_npm" ]
