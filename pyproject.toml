@@ -29,18 +29,18 @@ dependencies = [
   "requests~=2.34.0",
   "singer-sdk~=0.55.0a1",
 ]
-[[project.authors]]
-name = "Edgar Ramírez-Mondragón"
-email = "edgarrm358@gmail.com"
 [[project.maintainers]]
 name = "Edgar Ramírez-Mondragón"
 email = "edgarrm358@gmail.com"
-[project.scripts]
-tap-npm = "tap_npm.tap:app"
+[[project.authors]]
+name = "Edgar Ramírez-Mondragón"
+email = "edgarrm358@gmail.com"
 [project.urls]
 documentation = "https://github.com/reservoir-data/tap-npm#readme"
 homepage = "https://github.com/reservoir-data/tap-npm"
 repository = "https://github.com/reservoir-data/tap-npm"
+[project.scripts]
+tap-npm = "tap_npm.tap:app"
 
 [dependency-groups]
 dev = [
@@ -53,20 +53,21 @@ testing = [
   "singer-sdk[testing]",
 ]
 typing = [
-  "mypy>=2.1",
-  "ty>=0.0.50",
+  "mypy>=2.5",
+  "ty>=1.5",
 ]
 
 [tool.hatch.version]
-fallback-version = "0.0.0.dev0"
 source = "vcs"
+fallback-version = "0.0.0.dev0"
 
 [tool.uv]
-required-version = ">=0.10"
+required-version = ">=0.13"
 prerelease = "allow"
 preview = true
 
 [tool.ruff]
+required-version = ">=0.17.8"
 line-length = 120
 [tool.ruff.lint]
 select = [ "ALL" ]
